@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <title>ScanVision · Görsel yükle</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="ScanVision başlangıç">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M10 5H7a2 2 0 0 0-2 2v3m17-5h3a2 2 0 0 1 2 2v3M27 22v3a2 2 0 0 1-2 2h-3M10 27H7a2 2 0 0 1-2-2v-3" />
+              <path d="M11 12h10M11 16h10M11 20h6" />
+            </svg>
+          </span>
+          <span class="brand-name">Scan<span>Vision</span></span>
+        </a>
+        <div class="local-badge"><span class="status-dot"></span> Yerel çalışma alanı</div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">BELGE TARAYICI</p>
+          <h1 id="page-title">Görselinizi yükleyin</h1>
+          <p class="intro-copy">Bir JPEG veya PNG seçin. ScanVision görüntünüzü doğrular ve orijinal önizlemeyi hazırlar.</p>
+        </section>
+
+        <section class="workspace-card" aria-label="Görsel yükleme ve önizleme">
+          <label class="dropzone" id="dropzone" for="file-input" tabindex="0">
+            <span class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="M14 18V5m0 0L9 10m5-5 5 5" />
+                <path d="M6 17v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5" />
+              </svg>
+            </span>
+            <span class="dropzone-title">Dosyayı buraya sürükleyip bırakın</span>
+            <span class="dropzone-subtitle">veya <span class="text-link">bilgisayarınızdan seçin</span></span>
+            <span class="dropzone-note">JPEG veya PNG · en fazla 20 MiB</span>
+            <input id="file-input" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+          </label>
+
+          <div class="feedback-row">
+            <p id="status-message" class="status-message" role="status" aria-live="polite">Bir görsel seçerek başlayın.</p>
+            <span class="privacy-note"><span aria-hidden="true">●</span> Dosya kalıcı olarak kaydedilmez</span>
+          </div>
+          <div id="error-message" class="error-message" role="alert" hidden></div>
+
+          <section id="preview-panel" class="preview-panel" aria-labelledby="preview-title" hidden>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">ÖNİZLEME</p>
+                <h2 id="preview-title">Orijinal görüntü</h2>
+              </div>
+              <span class="file-type-pill" id="format-value">—</span>
+            </div>
+
+            <div class="preview-frame">
+              <img id="preview-image" alt="Yüklenen orijinal görüntünün önizlemesi" />
+            </div>
+
+            <dl class="metadata-grid">
+              <div class="metadata-item metadata-name">
+                <dt>Dosya adı</dt>
+                <dd id="filename-value">—</dd>
+              </div>
+              <div class="metadata-item">
+                <dt>Çözünürlük</dt>
+                <dd id="resolution-value">—</dd>
+              </div>
+              <div class="metadata-item">
+                <dt>Dosya boyutu</dt>
+                <dd id="size-value">—</dd>
+              </div>
+              <div class="metadata-item">
+                <dt>Yön bilgisi</dt>
+                <dd id="orientation-value">—</dd>
+              </div>
+            </dl>
+          </section>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <span>ScanVision</span>
+        <span>Belgeleriniz bu bilgisayarda kalır.</span>
+      </footer>
+    </div>
+  </body>
+</html>
