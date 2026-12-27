@@ -1,22 +1,55 @@
 # ScanVision
 
-**Smart Document Scanner & Image Enhancer**
+ScanVision, belge fotoğraflarını okunaklı taramalara dönüştürmek için geliştirilen yerel ve Türkçe bir web uygulamasıdır.
 
-ScanVision is a personal project for turning photos of paper documents into readable scans. It will combine desktop camera capture, phone photo uploads, perspective correction, adaptive thresholding and multi-page PDF export.
+## Mevcut özellikler
 
-## Project status
+- JPEG ve PNG dosyası seçme veya sürükleyip bırakma
+- Görüntü biçimi, EXIF yönü, çözünürlük ve dosya boyutu doğrulaması
+- Orijinal görüntü önizlemesi ve dosya bilgilerinin gösterilmesi
+- Responsive, lacivert ve mavi ağırlıklı başlangıç arayüzü
 
-Planning complete. The first milestone is a single-photo workflow. The application is not yet runnable.
+Görüntüler bu aşamada diske kaydedilmez. Sunucu yüklenen dosyayı doğrulamak için bellekte okur; tarayıcı orijinal dosya üzerinden önizleme gösterir. Belge algılama, perspektif düzeltme, filtreler, kamera, arşiv ve PDF henüz uygulamada yoktur.
 
-## Development roadmap
+## Gereksinimler
 
-1. **Scan a photo.** Detect the page, adjust its four corners, correct perspective, compare global and adaptive thresholding, and export a PNG.
-2. **Capture a page.** Add desktop webcam previews, manual capture and optional automatic capture when the page is steady.
-3. **Organize documents.** Keep a local archive, reorder pages and export JPEG, PNG and multi-page PDF files.
-4. **Add phone photos.** Send a photo from the phone gallery to an active document on the computer.
+- Python 3.13 veya uyumlu güncel Python 3 sürümü
+- Windows PowerShell örnekleri aşağıdadır. Sanal ortam `.venv` içinde oluşturulur.
 
-## Development notes
+## Kurulum ve çalıştırma
 
-The planned stack uses Python, OpenCV, NumPy, FastAPI, SQLite and a browser interface. The first interface language is Turkish. See the [development plan](PROJECT_PLAN.md) for the workflow, reference experiment and acceptance tests.
+Proje kökünde:
 
-Store local scans, uploads and generated documents under `data/`. Keep private documents and the legacy project outside version control.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Tarayıcıda `http://127.0.0.1:8000` adresini açın. Uygulamayı durdurmak için terminalde `Ctrl+C` kullanın.
+
+## Testler
+
+Geliştirme ve test bağımlılıklarını kurup testleri çalıştırın:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest
+```
+
+Test görselleri çalışma sırasında bellekte üretilir; kişisel veya görsel fixture dosyaları depoda tutulmaz.
+
+## İlk adımın sınırları
+
+Yalnızca JPEG/PNG doğrulaması vardır. Dosya boyutu en fazla 20 MiB, açılmış görüntü en fazla 40 megapiksel olabilir. Yön bilgisi görüntüleme ölçülerine uygulanır; yüklenen kaynak dosyanın baytları değiştirilmez. Bu değerler `app/main.py` içindeki sabitlerden ayarlanır.
+
+## Geliştirme yol haritası
+
+1. Tek fotoğrafta köşe algılama, elle düzeltme, perspektif, iyileştirme ve karşılaştırmalı dışa aktarma
+2. Bilgisayar kamerası ve manuel/isteğe bağlı sabit çekim
+3. Gerçek fotoğraflarla, sentetik sonuçlardan ayrı performans değerlendirmesi
+4. Çok sayfalı belgeler, yerel arşiv, JPEG/PNG ve PDF dışa aktarma
+5. Etkin belgeye sınırlı telefon fotoğrafı yükleme
+
+Güncel tasarım, algoritmalar ve aşama testleri için [PROJECT_PLAN.md](PROJECT_PLAN.md) dosyasına bakın.
