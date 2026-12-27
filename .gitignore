@@ -1,0 +1,54 @@
+# Python and local environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+
+# Private data and generated outputs
+data/
+uploads/
+scans/
+archive/
+arsiv/
+exports/
+outputs/
+ornekler/
+smart-document-scanner/
+*.zip
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.tif
+*.tiff
+
+# Local editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
