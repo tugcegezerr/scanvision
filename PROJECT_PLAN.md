@@ -1,86 +1,187 @@
 # ScanVision – Smart Document Scanner & Image Enhancer
 
-**Kişisel proje · İlk sürüm için geliştirme planı**
+**Kişisel proje · Türkçe arayüz · Yerel kullanım**
 
-Proje kökü ve GitHub depo adı `scanvision`. Arayüzün ilk dili Türkçe. Kaynak dosya adları, değişkenler, işlevler ve commit mesajları İngilizce olacak. Bu belge tasarımı ve eski örnekler üzerinde yapılan bir ön deneyi içeriyor. Uygulama geliştirme aşamaları henüz başlamadı.
-
-## VS Code’da Codex için ilk mesaj
-
-> AGENTS.md ve PROJECT_PLAN.md dosyalarını oku. Açık scanvision klasörünü proje kökü olarak kullan. İç içe proje oluşturma. Eski smart-document-scanner klasörü erişilebilir durumdaysa onu sadece referans olarak incele. Önce klasör yapısını, ilk aşamada gerekli kütüphaneleri, küçük geliştirme adımlarını ve her adımın testini Türkçe açıkla. Henüz dosya değiştirme, commit veya push yapma.
-
-## İlk aşamayı başlatmak için
-
-> İlk aşamaya başla. Fotoğraf yükleme ve orijinal görüntüyü önizleme ile sınırlı ilk adımı uygula. İlk adım çalışınca test et, nasıl çalıştıracağımı ve görüntünün hangi işlemlerden geçtiğini anlat. Bir İngilizce commit mesajı öner ve sonraki adım için bekle.
+ScanVision, fotoğrafı okunaklı bir taramaya dönüştüren ve her görüntü işleme adımını kullanıcıya açıklayan yerel bir web uygulamasıdır. Kaynak dosyaları, işlev adları ve Conventional Commit mesajları İngilizce; arayüz ve teknik açıklamalar Türkçe tutulur.
 
 ## Kullanım senaryosu
 
-Masadaki üç sayfalık notun ilk iki sayfasını bilgisayar kamerasıyla tara. Üçüncü sayfayı telefon galerisinden aynı belgeye gönder. Yanlış sıradaki sayfayı sürükleyerek taşı. Gölgeli sayfaya adaptif eşikleme uygula, renkli çizim olan sayfayı renkli bırak. Belgeyi “Ders notları” adıyla arşivle. Üç sayfayı tek PDF olarak, seçtiğin sayfayı da JPEG veya PNG olarak indir. Uygulamayı yeniden açtığında belgeyi bulabilmeli ve orijinalden tekrar düzenleyebilmelisin.
+Masadaki üç sayfalı notun ilk iki sayfasını bilgisayar kamerasıyla tara. Üçüncü sayfayı telefon galerisinden aynı belgeye ekle. Sayfaları sırala, gölgeli sayfada eşikleme yöntemlerini karşılaştır, renkli çizimi renkli bırak, belgeyi “Ders notları” adıyla arşivle. Üç sayfayı tek PDF olarak ve seçili sayfayı JPEG veya PNG olarak dışa aktar. Uygulamayı yeniden açınca belgeyi ve düzenleme ayarlarını geri getir.
 
-**Verilen kararlar** — Bilgisayarda canlı kamera, telefondan fotoğraf yükleme, uygulama içinde geçmiş ve arşiv, JPEG, PNG ve çok sayfalı PDF.
+**Kapsam dışı:** OCR, bulut eşitleme, model eğitimi ve telefon kamerasından bilgisayara canlı video akışı.
 
-**Önerilen varsayımlar** — Türkçe web arayüzü ve tek kişilik yerel kullanım. Kayıtların ana kopyası bilgisayarda durur. Telefon yalnızca o an açık olan belgeye fotoğraf gönderir. Telefon kamerasından canlı yayın, OCR, bulut eşitleme ve model eğitimi ilk sürümün dışında.
+## Arayüz ilkeleri
 
-## Ekranlar ve davranışlar
+- İlk dil Türkçe. Arayüz modern, minimalist, profesyonel ve responsive tasarlanır.
+- İlk tema lacivert, mavi, beyaz ve açık gri tonlarını kullanır. Renkler CSS değişkenlerinde anlamsal adlarla tutulur; açık ve koyu tema sonradan aynı bileşenlere uygulanabilir.
+- Her ekranda yalnızca o aşamada kullanılabilir eylemler gösterilir. İleri seviye ayarlar “Gelişmiş” alanında tutulur.
+- “İşlem adımları” görünümü orijinal, kenarlar/köşeler, düzeltilmiş sayfa ve seçili sonuç gibi gerçek ara çıktıları kısa açıklamalarla gösterir.
+- Dosya seçimi ve yükleme ilerleme/hata durumları klavye, fare ve dokunmatik kullanımda anlaşılır olmalıdır.
 
-| Ekran | Kullanıcının yaptığı işlem | Uygulamanın tepkisi |
+## Önerilen mimari
+
+```text
+scanvision/
+├── app/
+│   ├── main.py
+│   ├── static/
+│   │   ├── index.html
+│   │   ├── styles.css
+│   │   └── app.js
+│   └── imaging/
+│       ├── io.py
+│       ├── detection.py
+│       ├── geometry.py
+│       └── enhancement.py
+├── tests/
+├── data/                 # Yerel ve özel içerik; Git'e eklenmez
+├── .venv/
+├── requirements.txt
+├── requirements-dev.txt
+├── README.md
+└── PROJECT_PLAN.md
+```
+
+Dosyalar ihtiyaç doğdukça eklenir; boş paketler ve katmanlar önceden oluşturulmaz. Başlangıçta FastAPI uygulaması ve statik arayüz yeterlidir. Görüntü algoritmaları ayrı modüllere, belge deposu ise arşiv aşamasında eklenir.
+
+## Teknoloji ve bağımlılık planı
+
+| Teknoloji | Kullanım gerekçesi |
+|---|---|
+| Python + FastAPI + Uvicorn | Yerel HTTP uygulaması ve görüntü işleme API uçları |
+| HTML, CSS, sade JavaScript | Türkçe responsive arayüz; ilk sürümde ayrı frontend derleme sistemi gerektirmez |
+| Pillow | JPEG/PNG doğrulama, EXIF yönünü uygulama ve açılmış piksel sınırını kontrol etme |
+| OpenCV + NumPy | Köşe algılama, perspektif dönüşümü ve iyileştirme algoritmaları; kullanılmaya başlandığı aşamada eklenir |
+| SQLite | Belge ve sayfa metadatası; yalnız arşiv aşamasında eklenir |
+| Pytest + HTTPX2 | Otomatik Python ve FastAPI testleri; Starlette TestClient için güncel test bağımlılığı olarak geliştirme ortamında tutulur |
+
+`requirements.txt` yalnızca mevcut çalışma zamanının paketlerini, `requirements-dev.txt` test paketlerini içerir. Kullanılmayan paketler eklenmez. Her geliştirici kendi `.venv` ortamını kullanır.
+
+## Ekran ve davranış taslağı
+
+| Ekran | Kullanıcı işlemi | Uygulama tepkisi |
 |---|---|---|
-| Başlangıç | Yeni tarama başlatır veya geçmişten seçer. | “Fotoğraf yükle”, “Kamerayı aç” ve “Telefondan ekle” seçenekleriyle son belgeleri gösterir. |
-| Yakalama | Sayfayı kameraya tutar. | Köşeleri çizer. “Dört köşeyi göster”, “Sabit tut” veya “Çekime hazır” mesajı verir. Elle çekim her zaman erişilebilir. |
-| Kırpma | Köşeleri sürükler, gerekirse döndürür. | Seçilen alanı ve düzeltilmiş görüntüyü gösterir. “Tüm fotoğrafı kullan” ve “Sıfırla” sunar. |
-| İyileştirme | Renkli, gri, global, adaptif ya da negatif seçer. | Büyük önizlemeyi günceller. “Karşılaştır” aynı sayfayı iki yöntemle, aynı yakınlaştırmada gösterir. |
-| Sayfalar | Ekleme, sıralama, yeniden çekme veya çıkarma işlemi yapar. | Küçük önizlemeleri numaralandırır. Ayarlar yalnızca seçili sayfaya uygulanır. |
-| Geçmiş ve arşiv | Arar, yeniden açar, adlandırır, indirir veya siler. | Başlık, tarih, kapak ve sayfa sayısını gösterir. Silme öncesi belgenin adını ve sayfa sayısını sorar. |
+| Başlangıç | Görsel yükler veya daha sonra kamera/geçmiş seçer | Yalnızca tamamlanmış aşamaların eylemlerini gösterir |
+| Yükleme ve önizleme | JPEG/PNG seçer ya da sürükleyip bırakır | Dosya doğrulanır; EXIF yönü uygulanmış görünüm ve format, piksel ölçüsü, dosya boyutu gösterilir |
+| Kırpma | Dört köşeyi taşır, döndürür veya tüm fotoğrafı seçer | Köşe seçimini ve perspektif düzeltilmiş önizlemeyi gösterir |
+| İyileştirme | Renkli/gri/negatif, ışık, gürültü, keskinlik ve eşikleme ayarı yapar | Aynı kaynak üzerinden güncellenen sonucu ve yöntem karşılaştırmalarını gösterir |
+| İşlem adımları | Ara çıktıları inceler | Gerçek ara görüntüleri ve her işlemin kısa açıklamasını gösterir |
+| Sayfalar ve arşiv | Sayfa ekler/sıralar, belgeyi adlandırır ve dışa aktarır | Belge sırasını, ayarları ve çıktıları korur |
 
-İlk ekranda yalnızca o aşamada çalışan eylemleri göster. Teknik parametreleri “Gelişmiş” bölümünde tut. Algoritmayı öğrenmek isteyen kullanıcı “İşlem adımları” bölümünde orijinal, kenarlar, dört köşe, düzeltilmiş sayfa ve sonucun her birini kısa bir açıklamayla görebilsin.
+## 1. aşama · Tek fotoğrafı okunaklı sayfaya dönüştürme
 
-## 1. aşama · Bir fotoğraftan okunaklı sayfaya
+Bu aşama küçük ve test edilebilir değişikliklere ayrılır. İlk kodlama adımı yalnızca sanal ortam, FastAPI başlangıç uygulaması ve görsel yükleme/önizleme deneyimidir; belge algılama, perspektif, filtre, kamera ve veritabanı bu ilk adıma dahil değildir.
 
-1. JPEG veya PNG dosyasını doğrula, yön bilgisini uygula. Orijinali değiştirme. Bozuk veya desteklenmeyen dosyada anlaşılır hata ver. Dosya boyutu ve açılmış piksel sayısı için sınır koy.
-2. Tespit için uzun kenarı en fazla 1.200 piksel olan bir kopya hazırla. Griye dönüştür, 5 × 5 Gauss filtresiyle gürültüyü azalt, Canny ile kenarları bul. Başlangıç eşikleri 50 ve 150 olsun.
-3. Kopuk çizgileri morfolojik kapama ile birleştir. Konturları bul, çokgen yaklaşımıyla dışbükey dörtgenleri seç. Alanı, kenarların gerçekten çizgilerle örtüşmesini ve görüntü sınırına yapışmayı birlikte değerlendir. En büyük dikdörtgeni doğrudan belge kabul etme.
-4. Güven düşükse otomatik kırpma yapma. “Belgenin dört köşesini işaretle” yönlendirmesini göster. Dört köşe fotoğrafın içinde kalmalı. Çapraz, çakışık ya da çok küçük seçimleri reddet. Görüntü ekrana sığdırılırken oluşan kenar boşluklarını hesaba kat.
-5. Köşeleri sol üstten başlayarak saat yönünde sırala ve tam çözünürlüklü kaynağa geri taşı. Karşılıklı kenar uzunluklarından çıktı ölçülerini tahmin et. `getPerspectiveTransform` ve `warpPerspective` ile düzelt. Her görüntüyü zorla A4 oranına çekme.
-6. Aynı düzeltilmiş griden iki çıktı üret. Global yöntem bütün sayfaya tek eşik uygular. Adaptif yöntem her pikselin yakın çevresine göre karar verir. Başlangıç için global eşik 127, adaptif Gauss penceresi 21 × 21, C değeri 10 olsun. Bunlar ayarlanabilir deney değerleridir.
-7. Renkli ve gri seçeneklerini koru. Negatif için `255 − gri` uygula. Gürültülü görüntülerde isteğe bağlı 3 × 3 medyan filtresi sun. İnce yazıyı silebilecek işlemleri varsayılan olarak kapalı tut. PNG çıktısını önizlemeden değil, kaynak görüntüden üret.
+### 1.1 İlk adım · Uygulama ve yükleme deneyimi
 
-**İlk aşamanın testi** — Düz, eğik ve loş örnekleri ayrı ayrı aç. Aynı köşelerle iki eşikleme sonucunu üret. Elle köşe değişikliğini geri al. Köşe bulunmadığında elle seçimi tamamla. PNG’yi yeniden açarak boyutunu, yönünü ve orijinalin değişmediğini kontrol et. İki ayrı sekmenin görüntüleri birbirini değiştirmemeli.
+- `.venv` oluştur, mevcut çalışma için gereken paketleri kur ve başlatma komutlarını README'ye ekle.
+- FastAPI uygulaması ve lacivert/mavi/beyaz/açık gri tasarımlı Türkçe responsive başlangıç arayüzü oluştur.
+- JPEG ve PNG seçimini, sürükle-bırak yüklemeyi ve orijinal önizlemeyi ekle.
+- Yükleme başarılı olunca görüntü genişlik/yükseklik pikselini, dosya boyutunu ve gerçek görüntü formatını göster.
+- Boş, bozuk, desteklenmeyen, uzantı-içerik uyuşmazlığı olan ve limitleri aşan dosyalarda açık hata ver.
+- EXIF yönünü gösterim yönüne uygula; kaynak dosya baytlarını değiştirme.
+- İlk adımda dosyalar kalıcı olarak arşivlenmez ve görüntü işleme yapılmaz.
+
+Başlangıç sınırları: en fazla 20 MiB dosya ve 40 megapiksel açılmış görüntü. Bu değerler merkezi sabitlerde tutulur; bellek testleri ve gerçek kullanım geri bildirimiyle değiştirilebilir.
+
+### 1.2 Belge algılama ve köşe seçimi
+
+- Algılama için uzun kenarı en fazla 1.200 piksel olan bir kopya kullan. Gri tonlamaya çevir, 5×5 Gauss filtresi uygula, Canny başlangıç eşiklerini 50/150 kullan.
+- Morfolojik kapamayla kopuk kenarları birleştir. Kontur ve çokgen yaklaşımından dışbükey dörtgen adayları çıkar.
+- Alan, kenarların görüntü çizgileriyle örtüşmesi ve görüntü sınırına yapışma sinyallerini birlikte puanla. En büyük dörtgeni tek başına belge kabul etme.
+- Güven düşükse otomatik kırpma yapma; kullanıcıdan dört köşeyi seçmesini iste.
+- Elle seçilen noktaları ekran ölçeğinden kaynak koordinatlarına dönüştür. Sınır dışı, çakışık, çapraz, içbükey veya çok küçük seçimleri reddet.
+
+**Algoritma:** Girdi küçültülmüş BGR görüntüdür. Gri/blur/Canny/kapama/contour adımları aday sınırları çıkarır. Çıktı yüksek güvenli dört köşe veya “elle seç” sonucudur. Düşük kontrastlı beyaz sayfa, örtülmüş köşe, yoğun desen ya da masa kenarı yanlış aday oluşturabilir; güven puanı ve elle seçim bu durumu yönetir.
+
+### 1.3 Perspektif düzeltme
+
+Köşeleri sol üstten başlayıp saat yönünde sırala. Karşılıklı kenar uzunluklarından çıktı genişliği/yüksekliğini çıkar; `getPerspectiveTransform` ve `warpPerspective` ile kaynak görüntüden üstten görünüş üret. Görüntüyü zorla A4 oranına çekme.
+
+**Algoritma:** Girdi tam çözünürlüklü kaynak ve dört geçerli noktadır. Homografi perspektif etkisini giderir; çıktı düzeltilmiş sayfadır. Yanlış köşe sayfa içeriğini keser; eğri kâğıt düzlemsel dönüşümle tamamen düzeltilemez.
+
+### 1.4 Temel ton ayarları ve filtreler
+
+- **Negatif:** Gri piksel `I` için `255 − I` uygula. Çıktı ters tonlu gri görüntüdür; renkli ve gri kaynaklar için etkisi görünür biçimde açıklanır. Gölge ve gürültü de tersine döneceği için okunabilirliği garanti etmez.
+- **Parlaklık/kontrast:** Piksel başına `alpha × I + beta` uygula ve sonucu 0–255 aralığına kırp. Çok yüksek ayar koyu/açık detayları kırpar; bu nedenle ayarlar başlangıçta nötr ve geri alınabilir olmalıdır.
+- **Gürültü giderme:** İsteğe bağlı 3×3 median filtre tuz-biber gürültüsünde denenir; Gaussian bulanıklaştırma ek seçenek olabilir. Median filtre izole uç değerleri azaltır ama pencere çok büyürse ince yazıyı silebilir; Gaussian ince ayrıntıyı yumuşatır.
+- **Keskinleştirme:** Hafif unsharp mask (görüntü eksi bulanık kopya bileşimi) kullan; varsayılan kapalıdır. Gürültü ve kenar halelerini artırabilir.
+- **Morfoloji:** İkili görüntü üzerinde 3×3 çekirdekle erozyon, genişletme, açma ve kapama seçenekleri sağla. Erozyon ince yazıyı silebilir, genişletme bitişik harfleri birleştirebilir; varsayılan kapalıdır.
+- İşlemler her seferinde kaynak görüntüden yeniden üretilir; ardışık ayarlamalar önceki kayıplı önizleme üzerine uygulanmaz.
+
+### 1.5 Eşikleme ve görsel açıklama
+
+Aynı perspektif düzeltilmiş gri kaynakta üç yöntem karşılaştırılır:
+
+- **Global:** Bütün görüntü için tek sabit eşik (başlangıç 127). Hızlı ve anlaşılırdır; eşit olmayan aydınlatmada sayfanın bölümlerini yanlış sınıflandırabilir.
+- **Otsu:** Gri histogramından tek global eşik seçer. İki belirgin ton grubu yoksa veya gölge dağılımı karmaşıksa kötü eşik seçebilir.
+- **Adaptif Gaussian:** Her pikseli komşu pencerenin ağırlıklı ortalamasına göre sınıflandırır (başlangıç penceresi 21×21, C=10). Gölgeye uyum sağlayabilir; dokuyu ve gürültüyü yazı gibi gösterebilir veya ince çizgileri değiştirebilir.
+
+Girdi, düzeltilmiş gri sayfadır; her yöntem ayrı ikili çıktı üretir. Üç sonuç aynı yakınlaştırmada yan yana gösterilir. Eşikleme seçeneği renkli sayfanın rengini koruyan temel çıktı modlarından ayrı tutulur.
+
+### 1.6 İşlem adımları, histogram ve dışa aktarma
+
+- Orijinal, kenar haritası/köşe adayı, düzeltilmiş sayfa ve nihai sonucu gerçek ara görüntüler olarak görselleştir. Her adımda giriş, yapılan işlem, çıktı ve bir başarısızlık örneğini kısa metinle göster.
+- Gri seviye histogramını orijinal ve seçili sonuç için karşılaştır. Histogram piksel dağılımını gösterir; piksellerin nerede bulunduğunu veya yazının okunabilirliğini tek başına ölçmez.
+- Aynı kaynak ve piksel boyutundan JPEG ile PNG üret. JPEG kalite değeri, gerçek dosya boyutları ve isteğe bağlı piksel farkı metriğini yan yana göster. Küçük dosyayı otomatik olarak daha iyi ilan etme.
+- Seçili çıktıyı PNG olarak indir; dışa aktarma küçültülmüş önizlemeden değil, tam çözünürlüklü kaynaktan yeniden çalıştırılan pipeline'dan üretilir.
+
+### 1. aşama doğrulaması
+
+Otomatik testler yükleme sınırlarını, EXIF yönünü, bozuk/uyuşmayan dosyaları, geometrik seçim doğrulamasını ve görüntü dönüşümlerini kapsar. Sentetik testler beklenen davranışı kontrol eder, gerçek dünya doğruluğu iddiası taşımaz. Elle kontroller düz/eğik/loş sayfayı, elle köşe düzeltmesini, üç eşikleme yöntemini aynı ölçekle karşılaştırmayı, histogramı, JPEG/PNG boyutlarını ve PNG'yi yeniden açmayı kapsar.
 
 ## 2. aşama · Bilgisayar kamerası
 
-- Kamerayı yalnızca “Kamerayı aç” ile başlat. Bilgisayarda uygulamayı localhost üzerinden çalıştır. Kullanıcı izin vermezse doğrudan dosya yükleme akışına dön. [MDN kamera erişimi](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
-- Algılamayı küçültülmüş karelerde yap. Çekim anında kameranın o anda sunduğu yüksek çözünürlüklü kareyi al. Eski web sürümünde 640 piksel genişliğindeki önizleme kaydediliyordu. Yeni sürümde bunun yerine kaynak kare üzerinde köşeleri yeniden doğrula.
-- Otomatik çekimi isteğe bağlı yap. İlk denemede dört köşe yaklaşık bir saniye boyunca görüntü köşegeninin %1’inden az yer değiştirdiğinde ve sayfa netken çek. Bulanıklık, hareket ya da kayıp köşe olduğunda süreyi sıfırla. Bu sınırları gerçek kamerada ayarla.
-- Aynı sayfanın ikinci kez çekilmesini engelle. Onay veya “Sonraki sayfa” komutuyla devam et. Kamera kapanınca akıştaki tüm izleri durdur. Belge kaybolduğunda önceki önizlemeyi temizle.
+- Kamera yalnızca kullanıcı “Kamerayı aç” dediğinde başlar. İzin reddinde dosya yükleme kullanılabilir kalır.
+- Küçültülmüş karelerde algılama yap; çekimde kameranın sunduğu yüksek çözünürlüklü kaynak kareyi kullan ve köşeleri kaynak çözünürlükte yeniden doğrula.
+- İsteğe bağlı otomatik çekim, yaklaşık bir saniye kararlı ve net sayfa ister. Kayıp köşe, hareket veya bulanıklık süreyi sıfırlar. Elle çekim her zaman kullanılabilir.
+- Aynı sayfanın tekrar çekimini önle; kamera kapatılırken tüm izleri durdur ve eski önizlemeyi temizle.
 
-**Kontrol** — Kamera reddi, hareketli sayfa, boş masa, sabit sayfa, tekrar çekim ve kamerayı kapatma senaryolarını dene. Otomatik çekim sayısını ve kayıt çözünürlüğünü yaz. Gerçek cihazda denenmeyen adımı işaretle.
+**Zamansal kararlılık algoritması:** Girdi ardışık karelerdeki dört köşe ve netlik ölçümüdür. Köşe yer değiştirmesi görüntü köşegenine göre hesaplanır ve yaklaşık bir saniye eşik altında kalırsa çekim önerilir. Hızlı hareket, bulanıklık veya arka arkaya farklı sayfalar yanlış kararlılık oluşturabilir; bu durumda süre sıfırlanır ve manuel çekim sunulur.
 
-## 3. aşama · Çok sayfalı belge, geçmiş ve arşiv
+**Kontrol:** Kamera izni reddi, boş masa, hareketli/sabit sayfa, tekrar çekim ve kamera kapatma senaryoları; kayıt çözünürlüğü ve gerçek cihaz gözlemleri.
 
-Python ve FastAPI işlemleri yürütür. HTML, CSS ve JavaScript düzenleme ekranını sağlar. SQLite belge bilgilerini tutar. Görselleri bilgisayarda, web üzerinden doğrudan yayımlanmayan bir veri klasöründe sakla. PDF için Pillow veya uygun bir PDF kitaplığı seç.
+## 3. aşama · Gerçek fotoğraflarla performans değerlendirmesi
 
-| Kayıt | Tutulacak bilgiler |
+Gerçek fotoğraf değerlendirmesi, temel algoritmalar ve kamera akışı çalıştıktan sonra ayrı raporlanır. Kişisel belgeler sürüm kontrolüne girmez; yalnızca açıkça onaylanmış, kişisel bilgi içermeyen örnekler paylaşılabilir. Varsayılan yerel konum `data/evaluation/` olur.
+
+- Aynı beş sayfayı düz, eğik, gölgeli ve düşük ışıkta çekerek 20 fotoğraf oluştur. Ayrıca boş masa, ekran, kitap kapağı, boş çerçeve ve desenli yüzey gibi en az beş belgesiz görüntü ekle.
+- Köşeleri elle etiketle. Köşe hatası ve dörtgen IoU ölç; ilk hedef olarak IoU ≥ 0,90 oranını raporla. Belge bulunamayan görüntüler paydada kalır.
+- Belgesiz görüntülerde yanlış algılamayı, gerçek sayfalarda elle düzeltme sayısını ve kırpılmış metin satırlarını ayrıca raporla.
+- Global, Otsu ve adaptif çıktıları aynı yakınlaştırmada incele; histogram ve JPEG/PNG boyut sonuçlarını gerçek örneklerle kaydet. Okunabilirlik için tek bir sayı kullanma.
+- Sentetik ve gerçek sonuçları ayrı raporla. Parametre ayarlama görsellerini son değerlendirme kümesinden ayır.
+
+**Kontrol:** Her algoritmanın örnek sayısı, başarısız görüntüler, ortalamalar/dağılımlar ve değerlendirilmemiş cihaz/koşullar raporda görünür. Sonuçlar yalnız test edilen gerçek fotoğraflar için geçerlidir.
+
+## 4. aşama · Çok sayfalı belge, geçmiş ve arşiv
+
+FastAPI iş mantığını, SQLite belge metadatasını, HTML/CSS/JavaScript düzenleme arayüzünü sağlar. Özel görseller web üzerinden doğrudan yayımlanmayan `data/` altında saklanır.
+
+| Kayıt | Bilgiler |
 |---|---|
-| Belge | Kimlik, başlık, taslak veya arşiv durumu, oluşturma ve güncelleme zamanı |
-| Sayfa | Kimlik, belge kimliği, sıra, orijinal dosya, küçük önizleme, köşeler, yön, filtre ve eşik ayarları |
+| Belge | Kimlik, başlık, taslak/arşiv durumu, oluşturma ve güncelleme zamanı |
+| Sayfa | Kimlik, belge kimliği, sıra, orijinal dosya, küçük önizleme, EXIF yönü, köşeler ve işleme ayarları |
 
-- Geçmiş, en son güncellenen belgeleri gösteren bir görünümdür. “Arşive kaydet” taslağı adlandırıp kalıcı belge olarak işaretler. Aynı dosyayı geçmiş ve arşiv için iki kez kopyalama. Taslak kaydı yapıldığında kullanıcıya göster.
-- Her sayfanın kaynağını ve ayarlarını ayrı tut. Her düzenleme kaynaktan yeniden üretilsin. Yeniden açıldığında aynı sıralama ve ayarlar geri gelsin. Başarısız kayıtta önceki geçerli sürüm korunsun.
-- Seçili sayfayı JPEG ve PNG olarak aynı piksel boyutunda kodla. JPEG kalite değerini ve iki dosyanın gerçek boyutunu yan yana göster. Küçük dosyayı otomatik olarak üstün ilan etme. Harf kenarlarına yakınlaştırılabilsin.
-- PDF’ye tüm sayfaları ekrandaki sırayla koy. Her sayfanın yönünü ve oranını koru. Bellek tüketimini izleyerek sayfaları tek tek hazırla. PDF’ye yeniden açma testi yap.
+- Geçmiş en son güncellenen belgelerin görünümüdür; arşive kaydetmek aynı dosyanın ikinci kopyasını oluşturmaz.
+- Her sayfanın kaynağı ve ayarları ayrıdır. Düzenleme kaynaktan yeniden üretilir; yeniden açılışta sıra ve ayarlar geri gelir. Başarısız yazma önceki geçerli kaydı korur.
+- Sayfa sürükleyip sıralanır; seçili sayfa JPEG/PNG olarak indirilir.
+- Çok sayfalı PDF ekrandaki sırayı korur. Her sayfanın yönü ve oranı saklanır; PDF yeniden açılarak test edilir.
 
-**Kontrol** — A, B, C sayfalarını C, A, B olarak sırala. Yalnız A’ya negatif uygula. Kaydet ve uygulamayı yeniden başlat. Sırayı, filtreyi, üç sayfalık PDF’yi ve tek sayfa indirmelerini kontrol et. Deneme belgesini silince diğer belgelerin korunduğunu doğrula.
+**Kontrol:** A/B/C sayfalarını C/A/B yap, yalnız A'ya negatif uygula, uygulamayı yeniden başlat; sıra, ayar, PDF, tek sayfa çıktıları ve silme izolasyonunu doğrula.
 
-## 4. aşama · Telefon galerisinden sayfa ekleme
+## 5. aşama · Telefon galerisinden sayfa ekleme
 
-Bilgisayarda “Telefondan ekle” seçilince yalnızca etkin belgeye ait geçici bir yükleme sayfası aç. Telefon aynı yerel ağdayken QR kod veya kısa bağlantıyla bu sayfaya ulaşsın. Galeriden seçilen fotoğraf bilgisayarda önizlemeye gelsin. Kullanıcı onayladığında yeni sayfa eklensin. Telefona geçmişi veya arşivi açma.
+Bilgisayarda “Telefondan ekle” seçilince etkin belgeye özel geçici yükleme sayfası açılır. Telefon aynı yerel ağdayken QR/bağlantıyla yalnız o belgeye fotoğraf gönderir; önizleme bilgisayarda onaylanınca sayfaya eklenir.
 
-Yönetim ekranını localhost üzerinde tut. Telefon yüklemesini ayrı ve sınırlı bir uçtan sun. Güvenilir HTTPS bağlantısı, kısa ömürlü ve tek kullanımlık yükleme yetkisi ile dosya doğrulaması kullan. Telefon eşleştirmesi kapanınca bağlantıyı geçersiz kıl. Harici servise yükleme yapma. İlk sürümde JPEG ve PNG desteğini açıkça belirt. HEIC desteği yoksa anlaşılır bir dönüştürme önerisi göster.
+- Yönetim ekranı localhost'ta kalır; telefon uç noktası ayrı ve sınırlı olur.
+- Güvenilir HTTPS, kısa ömürlü ve tek kullanımlık yetki, dosya doğrulama ve bağlantı iptali kullanılır. Telefon geçmişe veya arşive erişemez.
+- İlk sürüm JPEG/PNG destekler. HEIC desteklenmiyorsa dönüşüm yönergesi gösterilir. Harici servise yükleme yapılmaz.
 
-**Kontrol** — Gerçek telefonda dikey ve yatay fotoğraf, iptal, ağ kesintisi, süresi geçmiş bağlantı ve yinelenen gönderimi dene. Telefon bağlantısından başka belgeye erişilemediğini doğrula. Yerel bağlantı kurulamadığında bilgisayardan dosya yükleme kullanılabilir kalsın.
+**Kontrol:** Gerçek telefonda dikey/yatay fotoğraf, iptal, ağ kesintisi, süresi geçmiş bağlantı ve yinelenen gönderim; başka belgeye erişimin engellendiğini doğrula.
 
 ## Ön deney · Loş sayfada hangi yöntem neyi değiştiriyor?
 
-Eski ZIP içindeki on yapay görüntüde, etiketlenmiş köşeler kullanılarak bağımsız bir eşikleme deneyi yapıldı. Aşağıda dört örnek var. Sütunlar sayfanın iç bölgesinde siyah olan piksel oranını gösterir.
+Eski ZIP içindeki on sentetik görüntüde etiketlenmiş köşelerle yapılan deneyde sayfanın iç bölgesindeki siyah piksel oranları:
 
 | Örnek | Global | Adaptif |
 |---|---:|---:|
@@ -89,16 +190,8 @@ Eski ZIP içindeki on yapay görüntüde, etiketlenmiş köşeler kullanılarak 
 | Düşük ışık | %97,5 | %7,7 |
 | Tuz-biber gürültüsü | %5,9 | %10,2 |
 
-Loş örnekte tek eşik, sayfanın neredeyse tamamını siyaha çevirdi. Adaptif yöntemde bu sorun azaldı. Gürültülü örnekte fazladan siyah noktalar da oluşabilir. Siyah piksel oranı tek başına okunabilirliği, metin doğruluğunu veya köşe tespit başarısını ölçmez.
+Loş sentetik örnekte tek global eşik sayfanın neredeyse tamamını siyaha çevirdi; adaptif yöntemde sorun azaldı. Gürültülü sentetik örnekte fazladan siyah noktalar görülebilir. Siyah piksel oranı okunabilirliği veya metin doğruluğunu ölçmez. Eski rapordaki 10/10 algılama sonucu yeni uygulamanın başarısı olarak kullanılmayacaktır.
 
-**Deneyi tekrarlama** — OpenCV 5.1.0 ve NumPy 2.3.1 kullanıldı. ZIP’teki `ornekler/test_seti/ground_truth.json` dosyasından dört köşeyi al. JPEG’i doğrudan gri oku. Referans köşeleri (0,0), (619,0), (619,819), (0,819) noktalarına taşı. 620 × 820 piksel çıktı üzerinde 1. aşamadaki iki eşiklemeyi ek filtre olmadan çalıştır. Dört kenardan 15’er piksel dışarıda bırak. Her çıktıda sıfır değerli piksel sayısını kalan toplam piksel sayısına böl ve 100 ile çarp.
+## Öğrenme sırası ve kilometre taşı teslimi
 
-## Gerçek görüntü testi ve öğrenme sırası
-
-Model eğitimi gerekmiyor. Başlangıç için eski ZIP’teki on yapay örneği koru. Aynı beş gerçek sayfayı düz, eğik, gölgeli ve loş koşullarda çekerek 20 fotoğraf oluştur. Ayrıca boş masa, ekran, kitap kapağı, boş çerçeve ve desenli yüzey gibi beş belgesiz görüntü kullan. Bunlar planlanan testlerdir.
-
-- Dört köşeyi elle etiketle. Tespit edilen alan ile gerçek alanın kesişimini birleşimine bölerek örtüşmeyi ölç. İlk hedef olarak 0,90 ve üzerindeki örnekleri say. Belge bulunamayan örnekleri paydada tut.
-- Belgesiz görüntülerde yanlış otomatik çekimleri, gerçek sayfalarda elle düzeltme sayısını ve kırpılan metin satırlarını ayrıca kaydet. Yapay ve gerçek örnekleri ayrı raporla. Parametre ayarında kullanılan fotoğrafları son değerlendirmeden ayır.
-- Laboratuvar föyünde önce Lab 2, 9 ve 10 ile görüntü edinimi ve filtrelemeyi incele. Lab 14 ve 16 ile kenar ve konturlara, Lab 12 ve 13 ile eşikleme ve morfolojiye geç. Lab 3 ve 5 negatif ve kayıt işlemlerine, Lab 15 canlı akıştaki hareketi anlamaya yardımcı olur. Dört köşenin zamana göre kararlılığı bu projeye özgü bir uygulamadır.
-
-**Her aşamanın sonunda** çalıştırma komutunu, değişen dosyaları, gözlenen sonucu ve henüz doğrulanmamış noktaları kaydet. Eski rapordaki 10/10 algılama sayısını yeni ürünün başarı oranı olarak kullanma.
+Görüntü edinimi/filtreleme; ardından kenar, kontur, morfoloji ve eşikleme; sonra negatif/kayıt ve canlı akış konuları işlenir. Her aşama sonunda çalıştırma komutu, değişen dosyalar, test sonuçları, gözlenen başarısızlıklar ve doğrulanmamış noktalar raporlanır. İngilizce Conventional Commit önerilir. Her kilometre taşı inceleme için durur; commit ve push için kullanıcının açık onayı gerekir.
